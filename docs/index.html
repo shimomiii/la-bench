@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LA-Bench 2025 | 実験手順生成AIコンペティション</title>
+    <meta name="description" content="LA-Bench 2025は、実験指示から実行可能な実験手順を自動生成するAIの能力を競うコンペティションです。総賞金50万円。">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans CJK JP", sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f8f9fa;
+        }
+
+        /* Header with Icons */
+        .header-icons {
+            background: white;
+            padding: 15px 0;
+            border-bottom: 1px solid #e1e4e8;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-icons-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .site-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+
+        .icon-links {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .icon-links a {
+            color: #586069;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: color 0.2s;
+            font-size: 0.95rem;
+        }
+
+        .icon-links a:hover {
+            color: #0366d6;
+        }
+
+        .icon-links i {
+            font-size: 1.1rem;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 80px 20px;
+            text-align: center;
+        }
+
+        .hero-content {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .hero .subtitle {
+            font-size: 1.3rem;
+            margin-bottom: 30px;
+            opacity: 0.95;
+        }
+
+        .prize-banner {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-top: 20px;
+        }
+
+        /* Main Content */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 60px 20px;
+        }
+
+        .section {
+            background: white;
+            border-radius: 8px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            font-size: 2rem;
+            margin-bottom: 25px;
+            color: #1a1a1a;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            font-size: 1.4rem;
+            margin: 25px 0 15px;
+            color: #2c3e50;
+        }
+
+        /* Lists */
+        ul, ol {
+            padding-left: 25px;
+            margin: 15px 0;
+        }
+
+        li {
+            margin: 8px 0;
+            line-height: 1.8;
+        }
+
+        /* Schedule Table */
+        .schedule-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        .schedule-table th,
+        .schedule-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e1e4e8;
+        }
+
+        .schedule-table th {
+            background: #f6f8fa;
+            font-weight: 600;
+        }
+
+        .schedule-table tr:hover {
+            background: #f6f8fa;
+        }
+
+        /* Dataset Table */
+        .dataset-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        .dataset-table th,
+        .dataset-table td {
+            padding: 12px;
+            text-align: left;
+            border: 1px solid #e1e4e8;
+        }
+
+        .dataset-table th {
+            background: #f6f8fa;
+            font-weight: 600;
+        }
+
+        .dataset-table .available {
+            color: #28a745;
+            font-weight: 600;
+        }
+
+        .dataset-table .upcoming {
+            color: #6c757d;
+        }
+
+        /* Code Block */
+        pre {
+            background: #f6f8fa;
+            border: 1px solid #e1e4e8;
+            border-radius: 6px;
+            padding: 16px;
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+
+        code {
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 0.9rem;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-block;
+            padding: 10px 24px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+            margin: 5px;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a67d8;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #f6f8fa;
+        }
+
+        /* Leaderboard */
+        .leaderboard-section {
+            margin-top: 40px;
+        }
+
+        .phase-tabs {
+            display: flex;
+            border-bottom: 2px solid #e1e4e8;
+            margin-bottom: 20px;
+        }
+
+        .phase-tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            color: #586069;
+            transition: all 0.3s;
+        }
+
+        .phase-tab.active {
+            border-bottom-color: #667eea;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .leaderboard-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .leaderboard-table th,
+        .leaderboard-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e1e4e8;
+        }
+
+        .leaderboard-table th {
+            background: #f6f8fa;
+            font-weight: 600;
+        }
+
+        .leaderboard-table tr:hover {
+            background: #f6f8fa;
+        }
+
+        .rank-1 { color: #FFD700; font-weight: bold; }
+        .rank-2 { color: #C0C0C0; font-weight: bold; }
+        .rank-3 { color: #CD7F32; font-weight: bold; }
+
+        /* FAQ */
+        .faq-item {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: #f6f8fa;
+            border-radius: 6px;
+        }
+
+        .faq-question {
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .faq-answer {
+            color: #586069;
+            line-height: 1.8;
+        }
+
+        .faq-answer ul {
+            margin: 10px 0;
+            padding-left: 30px;
+        }
+
+        .faq-answer li {
+            margin: 8px 0;
+        }
+
+        /* Citation */
+        .citation-box {
+            background: #f6f8fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            border-radius: 4px;
+            margin: 20px 0;
+        }
+
+        /* Sponsor */
+        .sponsor-content {
+            text-align: center;
+            padding: 30px;
+            background: #f6f8fa;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .sponsor-content p {
+            margin: 15px 0;
+            line-height: 1.8;
+        }
+
+        /* Footer */
+        footer {
+            background: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 40px 20px;
+            margin-top: 60px;
+        }
+
+        footer a {
+            color: #a8b3c5;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            color: white;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .section {
+                padding: 20px;
+            }
+
+            .header-icons-container {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .icon-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            table {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header with Icons -->
+    <div class="header-icons">
+        <div class="header-icons-container">
+            <div class="site-title">LA-Bench 2025</div>
+            <div class="icon-links">
+                <a href="https://github.com/lasa-or-jp/la-bench" target="_blank">
+                    <i class="fab fa-github"></i> GitHub
+                </a>
+                <a href="https://colab.research.google.com/github/lasa-or-jp/la-bench/blob/main/notebooks/baseline.ipynb" target="_blank">
+                    <i class="fab fa-google"></i> Colab
+                </a>
+                <a href="https://docs.google.com/forms/d/e/1FAIpQLScXfW7lWC3NpfbvMfj9Nkg5eG76t51jKto2XtSfbV7GvWcLLQ/viewform" target="_blank">
+                    <i class="fas fa-edit"></i> 参加登録
+                </a>
+                <a href="https://docs.google.com/forms/d/e/1FAIpQLSdoJSoDHxWxy7bF7I-rWvs5sTQxtdzGjmAskJm1OzGd-qzkPw/viewform" target="_blank">
+                    <i class="fas fa-envelope"></i> Contact
+                </a>
+                <a href="https://lasa.or.jp/" target="_blank">
+                    <i class="fas fa-building"></i> LASA
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <div class="hero">
+        <div class="hero-content">
+            <h1>LA-Bench 2025</h1>
+            <p class="subtitle">実験手順生成AIコンペティション</p>
+            <p>実験指示から実行可能な実験手順を自動生成するAIの能力を競う</p>
+            <div class="prize-banner">
+                <i class="fas fa-trophy"></i> 総賞金 50万円
+            </div>
+            <div style="margin-top: 30px;">
+                <a href="https://docs.google.com/forms/d/e/1FAIpQLScXfW7lWC3NpfbvMfj9Nkg5eG76t51jKto2XtSfbV7GvWcLLQ/viewform" class="btn btn-primary" target="_blank" style="font-size: 1.1rem; padding: 15px 30px;">
+                    <i class="fas fa-edit"></i> 参加登録はこちら
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Overview -->
+        <div class="section">
+            <h2><i class="fas fa-info-circle"></i> 概要</h2>
+            <p>LA-Bench 2025は、ラボラトリーオートメーション協会（LASA）が主催する、実験手順生成タスクのためのベンチマークコンペティションです。</p>
+            <p>参加者は、自然言語で記述された実験指示を入力として受け取り、実行可能な詳細な実験手順を生成するAIシステムを開発します。</p>
+            <p>本コンペティションは、2025年度人工知能学会コンペティション開催支援制度の支援を受けています。</p>
+
+            <h3>主な特徴</h3>
+            <ul>
+                <li>実験手順生成に特化したAIコンペティション</li>
+                <li>実際の研究現場で使用される実験プロトコルに基づいたデータセット</li>
+                <li>Google Colaboratoryで簡単に参加可能</li>
+                <li>人工知能学会全国大会での発表機会</li>
+            </ul>
+
+            <h3>賞金内訳（総額50万円）</h3>
+            <div style="display: flex; gap: 30px; margin-top: 20px; flex-wrap: wrap;">
+                <div style="flex: 1; min-width: 250px; padding: 20px; background: #f6f8fa; border-radius: 8px;">
+                    <h4 style="color: #667eea; margin-bottom: 15px;"><i class="fas fa-robot"></i> LLM評価部門</h4>
+                    <ul style="list-style: none; padding: 0;">
+                        <li style="margin: 10px 0;">
+                            <strong>最優秀賞</strong> 1チーム<br>
+                            <span style="font-size: 1.2rem; color: #667eea;">賞金 20万円</span>
+                        </li>
+                        <li style="margin: 10px 0;">
+                            <strong>優秀賞</strong> 1チーム<br>
+                            <span style="font-size: 1.2rem; color: #667eea;">賞金 5万円</span>
+                        </li>
+                    </ul>
+                </div>
+                <div style="flex: 1; min-width: 250px; padding: 20px; background: #f6f8fa; border-radius: 8px;">
+                    <h4 style="color: #667eea; margin-bottom: 15px;"><i class="fas fa-user-tie"></i> 専門家評価部門</h4>
+                    <ul style="list-style: none; padding: 0;">
+                        <li style="margin: 10px 0;">
+                            <strong>最優秀賞</strong> 1チーム<br>
+                            <span style="font-size: 1.2rem; color: #667eea;">賞金 20万円</span>
+                        </li>
+                        <li style="margin: 10px 0;">
+                            <strong>優秀賞</strong> 1チーム<br>
+                            <span style="font-size: 1.2rem; color: #667eea;">賞金 5万円</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Schedule -->
+        <div class="section">
+            <h2><i class="fas fa-calendar-alt"></i> スケジュール</h2>
+            <table class="schedule-table">
+                <thead>
+                    <tr>
+                        <th>日付</th>
+                        <th>内容</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>2025年9月13日</td>
+                        <td>公式サイト公開・参加登録開始<br>ルール、Example Dataset、サンプルコード公開</td>
+                    </tr>
+                    <tr>
+                        <td>2025年10月10日</td>
+                        <td>Public Test Dataset公開</td>
+                    </tr>
+                    <tr>
+                        <td>2025年11月13日</td>
+                        <td>Private Test Dataset公開</td>
+                    </tr>
+                    <tr>
+                        <td>2025年11月20日</td>
+                        <td>提出締切</td>
+                    </tr>
+                    <tr>
+                        <td>2025年12月20日</td>
+                        <td>結果公開</td>
+                    </tr>
+                    <tr>
+                        <td>2026年2月1日</td>
+                        <td>人工知能学会 全国大会 予稿提出締切</td>
+                    </tr>
+                    <tr>
+                        <td>2026年6月</td>
+                        <td>人工知能学会 全国大会にて表彰・発表</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Dataset -->
+        <div class="section">
+            <h2><i class="fas fa-database"></i> データセット</h2>
+            <table class="dataset-table">
+                <thead>
+                    <tr>
+                        <th>Dataset</th>
+                        <th>サイズ</th>
+                        <th>用途</th>
+                        <th>公開日</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Example</td>
+                        <td>5</td>
+                        <td>Development Phase</td>
+                        <td class="upcoming">2025年9月13日</td>
+                    </tr>
+                    <tr>
+                        <td>Public Test</td>
+                        <td>10</td>
+                        <td>Development Phase</td>
+                        <td class="upcoming">2025年10月10日</td>
+                    </tr>
+                    <tr>
+                        <td>Private Test</td>
+                        <td>10</td>
+                        <td>Test Phase</td>
+                        <td class="upcoming">2025年11月13日</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>データフォーマット</h3>
+            <p>入出力データの詳細なフォーマットについては、READMEをご参照ください。</p>
+            <div style="background: #fff3cd; border-left: 4px solid #ffc107; padding: 15px; margin: 20px 0; border-radius: 4px;">
+                <p style="margin: 0;"><strong>⚠️ 注意事項</strong></p>
+                <ul style="margin: 10px 0 0 0; padding-left: 20px;">
+                    <li>手順数は<strong>50以下</strong>に制限されています</li>
+                    <li>各手順は<strong>10文以下</strong>に制限されています</li>
+                    <li>制約を満たさない出力は自動的に却下されます</li>
+                </ul>
+            </div>
+            <div style="text-align: center; margin: 20px 0;">
+                <a href="https://github.com/lasa-or-jp/la-bench#-データフォーマット" class="btn btn-secondary" target="_blank">
+                    <i class="fas fa-file-alt"></i> データフォーマット詳細
+                </a>
+            </div>
+        </div>
+
+        <!-- Evaluation -->
+        <div class="section">
+            <h2><i class="fas fa-chart-line"></i> 評価方法</h2>
+
+            <h3>Development Phase（開発フェーズ）</h3>
+            <ul>
+                <li><strong>練習用データ</strong>: Example Dataset（練習用、評価対象外）</li>
+                <li><strong>評価対象データ</strong>: Public Test Dataset</li>
+                <li><strong>提出内容</strong>: 予測結果ファイル（JSONL形式）</li>
+                <li><strong>提出回数</strong>: 1日あたり5回まで</li>
+                <li><strong>評価方法</strong>: LLM評価</li>
+                <li><strong>結果公開</strong>: リーダーボードに即時反映</li>
+            </ul>
+
+            <h3>Test Phase（テストフェーズ）</h3>
+            <ul>
+                <li><strong>評価対象データ</strong>: Private Test Dataset</li>
+                <li><strong>提出内容</strong>:
+                    <ul>
+                        <li>予測結果ファイル（JSONL形式）</li>
+                        <li>実行コード（必須）</li>
+                        <li>README（必須）</li>
+                    </ul>
+                </li>
+                <li><strong>提出回数</strong>: 1回限り</li>
+                <li><strong>提出期限</strong>: データ公開から7日以内（2025年11月20日）</li>
+                <li><strong>評価方法</strong>:
+                    <ul>
+                        <li>第1次評価: LLM評価（全チーム対象）</li>
+                        <li>第2次評価: 専門家評価（上位10チーム対象）</li>
+                    </ul>
+                </li>
+            </ul>
+
+            <div style="background: #e7f3ff; border-left: 4px solid #2196F3; padding: 15px; margin: 20px 0; border-radius: 4px;">
+                <p style="margin: 0;"><strong>📝 提出物に関する注意</strong></p>
+                <ul style="margin: 10px 0 0 0; padding-left: 20px;">
+                    <li>Development Phase: 予測結果ファイルのみ提出</li>
+                    <li>Test Phase: 予測結果ファイル + 実行コード + READMEを提出</li>
+                    <li>Test Phaseで実行コードとREADMEの提出がない場合、評価対象外となります</li>
+                </ul>
+            </div>
+
+            <h3>評価メトリクス</h3>
+            <p>評価は<strong>共通採点基準（5点満点）</strong>と<strong>個別採点基準（5点満点）</strong>の合計10点満点で行われます。</p>
+            <p>評価基準の詳細については、READMEをご参照ください：</p>
+            <div style="text-align: center; margin: 20px 0;">
+                <a href="https://github.com/lasa-or-jp/la-bench#-評価メトリクス" class="btn btn-secondary" target="_blank">
+                    <i class="fas fa-chart-bar"></i> 評価基準詳細
+                </a>
+            </div>
+        </div>
+
+        <!-- Participation Rules -->
+        <div class="section">
+            <h2><i class="fas fa-gavel"></i> 参加規約</h2>
+
+            <h3>1. 参加資格</h3>
+            <ul>
+                <li>個人またはチームでの参加が可能です</li>
+                <li><strong>コード提出義務</strong>：Test Phaseの提出時には、実行コードおよびREADMEの提出が必須となります</li>
+                <li><strong>発表義務</strong>：受賞チームは、本コンペティションへの取り組みを人工知能学会全国大会にて発表していただきます</li>
+            </ul>
+
+            <h3>2. 複数チーム登録の禁止</h3>
+            <p><strong>1人の参加者が複数のチームに所属することを禁止します。</strong></p>
+            <ul>
+                <li>個人チームとして登録しつつ、別のチームにメンバーとして参加することはできません</li>
+                <li>既に複数チームに登録している場合は、1つのチームを選択するか、チームを統合してください</li>
+                <li>チーム統合を希望する場合は、<a href="https://docs.google.com/forms/d/e/1FAIpQLSdoJSoDHxWxy7bF7I-rWvs5sTQxtdzGjmAskJm1OzGd-qzkPw/viewform" target="_blank">お問い合わせフォーム</a>よりご連絡ください</li>
+            </ul>
+
+            <h3>3. コラボレーションとディスカッションのルール</h3>
+            <p><strong>チーム内での知見共有・コード共有は自由</strong>ですが、<strong>チーム外でのソリューション共有は禁止</strong>します。</p>
+
+            <h4>✅ 許可される行為</h4>
+            <ul>
+                <li>チーム内での知見共有・コード共有</li>
+                <li>公開情報（論文、オープンソース、事前学習モデル）の利用</li>
+                <li>一般的な技術についての議論</li>
+            </ul>
+
+            <h4>❌ 禁止される行為</h4>
+            <ul>
+                <li>異なるチーム間でのソリューション・アプローチ・予測結果の共有</li>
+                <li>同一組織（大学・企業等）内でも、チームが異なれば知見の共有は禁止</li>
+            </ul>
+
+            <h3>4. 提出回数の制限</h3>
+            <ul>
+                <li><strong>Development Phase</strong>: 1日あたり5回まで（Public Test Datasetに対する提出）</li>
+                <li><strong>Test Phase</strong>: 1回限り（Private Test Datasetに対する提出）</li>
+            </ul>
+
+            <h3>5. 違反時の対応</h3>
+            <p>以下のような行為が発覚した場合、運営チームは以下の措置を講じる権利を有します：</p>
+            <ul>
+                <li>該当する提出の無効化</li>
+                <li>リーダーボードからの削除</li>
+                <li>参加資格の剥奪</li>
+                <li>受賞の取り消し（受賞後に発覚した場合）</li>
+            </ul>
+
+            <div style="background: #fff3cd; border-left: 4px solid #ffc107; padding: 15px; margin: 20px 0; border-radius: 4px;">
+                <p style="margin: 0;"><strong>⚠️ 重要な注意事項</strong></p>
+                <p style="margin: 10px 0 0 0;">これらのルールは、全ての参加者にとって公平な競争環境を維持するために設定されています。ご不明な点がある場合は、<a href="https://docs.google.com/forms/d/e/1FAIpQLSdoJSoDHxWxy7bF7I-rWvs5sTQxtdzGjmAskJm1OzGd-qzkPw/viewform" target="_blank">お問い合わせフォーム</a>よりお気軽にご連絡ください。</p>
+            </div>
+        </div>
+
+        <!-- Submission -->
+        <div class="section">
+            <h2><i class="fas fa-upload"></i> 提出方法</h2>
+
+            <h3>Development Phase（開発フェーズ）</h3>
+            <p>Development Phaseでは、以下のファイルを提出してください：</p>
+            <ol>
+                <li><strong>予測結果ファイル</strong> - 出力フォーマットに従ったJSONL形式</li>
+            </ol>
+            <p>※ この段階では実行コードやREADMEの提出は不要です。</p>
+            <p>※ 提出回数：<strong>1日あたり5回まで</strong></p>
+
+            <h3>Test Phase（テストフェーズ）</h3>
+            <p>Test Phaseでは、以下のファイルを提出してください：</p>
+            <ol>
+                <li><strong>予測結果ファイル</strong> - 出力フォーマットに従ったJSONL形式</li>
+                <li><strong>実行コード</strong> - 結果を再現可能なプログラム（単一または複数ファイル）</li>
+                <li><strong>README</strong> - 手法の説明、実行環境、依存ライブラリ等を記載</li>
+            </ol>
+            <p>※ 実行コードは評価の再現性確認のために使用します。</p>
+            <p>※ 提出回数：<strong>1回限り</strong></p>
+
+            <div style="background: #fff3cd; border-left: 4px solid #ffc107; padding: 15px; margin: 20px 0; border-radius: 4px;">
+                <p style="margin: 0;"><strong>⚠️ 重要</strong></p>
+                <p style="margin: 10px 0 0 0;">Test Phaseでは、実行コードとREADMEの提出が必須です。提出がない場合、評価対象外となりますのでご注意ください。</p>
+            </div>
+
+            <h3>提出システム</h3>
+            <p>提出は以下のシステムから行ってください。参加登録時にお知らせしたID・パスワードでログインできます。</p>
+            <div style="text-align: center; margin: 30px 0;">
+                <a href="https://la-bench-leaderboard.onrender.com/" class="btn btn-primary" target="_blank" style="font-size: 1.1rem; padding: 15px 30px;">
+                    <i class="fas fa-upload"></i> 提出システムにアクセス
+                </a>
+            </div>
+            <p style="text-align: center; color: #666; font-size: 0.9rem;">※ IDとパスワードは参加登録後にメールでお知らせしています</p>
+        </div>
+
+        <!-- Leaderboard -->
+        <div class="section">
+            <h2><i class="fas fa-trophy"></i> リーダーボード</h2>
+
+            <div class="leaderboard-section">
+                <div class="phase-tabs">
+                    <div class="phase-tab active" onclick="showPhase('development')">Development Phase</div>
+                    <div class="phase-tab" onclick="showPhase('test')">Test Phase</div>
+                </div>
+
+                <div id="development-phase" class="phase-content">
+                    <div id="leaderboard-container">
+                        <p style="text-align:center; color:#666; padding:40px;">読み込み中...</p>
+                    </div>
+                </div>
+
+                <div id="test-phase" class="phase-content" style="display: none;">
+                    <p style="text-align: center; color: #666; padding: 40px;">
+                        2025年11月13日以降に順位が表示されます
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- FAQ -->
+        <div class="section">
+            <h2><i class="fas fa-question-circle"></i> よくある質問</h2>
+
+            <div class="faq-item">
+                <div class="faq-question">Q: 応募に必要な条件はありますか？</div>
+                <div class="faq-answer">
+                    <p>特別な応募条件はありません。どなたでも参加登録していただけます。</p>
+                    <p>ただし、参加にあたっては以下の義務があります：</p>
+                    <ul>
+                        <li><strong>提出義務</strong>：
+                            <ul>
+                                <li>Development Phase: 予測結果（JSONL形式）の提出</li>
+                                <li>Test Phase: 予測結果（JSONL形式）、実行コード、READMEの提出が必須</li>
+                            </ul>
+                        </li>
+                        <li><strong>再現性の確保</strong>：Test Phaseで提出された実行コードで結果が再現できる必要があります。</li>
+                        <li><strong>発表義務</strong>：受賞チームは、本コンペティションへの取り組みを人工知能学会全国大会にて発表していただきます。</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">Q: チーム参加は可能ですか？</div>
+                <div class="faq-answer">
+                    <p>はい、チームでの参加が可能です。ただし、受賞時の発表は代表者が行う必要があります。</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">Q: 1人で複数のチームに参加できますか？</div>
+                <div class="faq-answer">
+                    <p>いいえ、<strong>1人の参加者が複数のチームに所属することは禁止されています</strong>。個人チームとして登録しつつ、別のチームにメンバーとして参加することもできません。</p>
+                    <p>既に複数チームに登録している場合は、1つのチームを選択するか、チームを統合してください。チーム統合を希望する場合は、<a href="https://docs.google.com/forms/d/e/1FAIpQLSdoJSoDHxWxy7bF7I-rWvs5sTQxtdzGjmAskJm1OzGd-qzkPw/viewform" target="_blank">お問い合わせフォーム</a>よりご連絡ください。</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">Q: 同じ組織（大学・企業）の別のチームと相談してもいいですか？</div>
+                <div class="faq-answer">
+                    <p>いいえ、<strong>チームが異なる場合、同一組織内でもソリューション・アプローチ・予測結果の共有は禁止されています</strong>。</p>
+                    <p>公平な競争環境を維持するため、チーム外での知見共有はご遠慮ください。一般的な技術についての議論や、公開情報（論文、オープンソース等）の利用は自由です。</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">Q: Development Phaseの提出回数制限はどのように管理されますか？</div>
+                <div class="faq-answer">
+                    <p>Development Phaseでは、<strong>1日あたり5回まで</strong>Public Test Datasetに対する提出が可能です。</p>
+                    <p>複数チーム登録による提出回数制限の回避は禁止されています。</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">Q: 事前学習済みモデルやオープンソースのライブラリは使用できますか？</div>
+                <div class="faq-answer">
+                    <p>はい、<strong>公開されている事前学習済みモデル、オープンソースライブラリ、論文等は自由に使用できます</strong>。</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">Q: Development Phaseでも実行コードの提出は必要ですか？</div>
+                <div class="faq-answer">
+                    <p>いいえ、<strong>Development Phaseでは予測結果ファイルのみの提出</strong>で構いません。実行コードとREADMEの提出は、Test Phaseで必須となります。</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">Q: Test Phaseで実行コードを提出しなかった場合はどうなりますか？</div>
+                <div class="faq-answer">
+                    <p><strong>評価対象外</strong>となります。Test Phaseでは、予測結果ファイル、実行コード、READMEの3点セットの提出が必須です。再現性の確認ができない場合、受賞資格を失う可能性があります。</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">Q: 受賞した場合、必ず人工知能学会全国大会で発表する必要がありますか？</div>
+                <div class="faq-answer">
+                    <p>はい、<strong>受賞チームは人工知能学会全国大会での発表が義務</strong>となります。発表ができない場合は、受賞を辞退していただく必要があります。代表者による発表で構いません。</p>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Sponsors -->
+        <div class="section">
+            <h2><i class="fas fa-handshake"></i> スポンサー</h2>
+
+            <!-- Sponsor Logos -->
+            <div class="sponsor-logos" style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 30px; margin: 30px 0; padding: 20px; background: #f6f8fa; border-radius: 8px;">
+                <div class="sponsor-logo"><a href="https://deepcore.jp/" target="_blank"><img src="images/sponsors/deepcore.png" alt="DEEPCORE" style="height: 80px; object-fit: contain;"></a></div>
+                <div class="sponsor-logo"><a href="https://www.embrio.dev/" target="_blank"><img src="images/sponsors/embrio.png" alt="Embrio" style="height: 80px; object-fit: contain;"></a></div>
+                <div class="sponsor-logo"><a href="https://epistra.jp/" target="_blank"><img src="images/sponsors/epistra.png" alt="Epistra" style="height: 80px; object-fit: contain;"></a></div>
+                <div style="flex-basis: 100%; height: 0;"></div>  <!-- この行を追加 -->
+                <div class="sponsor-logo"><a href="https://hero.vc/" target="_blank"><img src="images/sponsors/hero_impact_capital.png" alt="Hero Impact Capital" style="height: 80px; object-fit: contain;"></a></div>
+                <div class="sponsor-logo"><a href="https://irsc.jp/" target="_blank"><img src="images/sponsors/inner_resource.png" alt="Inner Resource" style="height: 80px; object-fit: contain;"></a></div>
+                <div class="sponsor-logo"><a href="https://www.isp.co.jp/" target="_blank"><img src="images/sponsors/isp.png" alt="ISP" style="height: 80px; object-fit: contain;"></a></div>
+                <div class="sponsor-logo"><a href="https://oi-lab.co.jp/" target="_blank"><img src="images/sponsors/linkers_oilabo.png" alt="Linkers Oilabo" style="height: 50px; object-fit: contain;"></a></div>
+                <div class="sponsor-logo"><a href="https://polarisai.co.jp/" target="_blank"><img src="images/sponsors/polaris_ai.png" alt="Polaris AI" style="height: 100px; object-fit: contain;"></a></div>
+            </div>
+            <p style="text-align: center; color: #6c757d; font-size: 0.9rem; margin-top: -10px;">※ スポンサーはアルファベット順に掲載しています</p>
+
+            <div class="sponsor-content">
+                <p>LA-Bench 2025の運営費および賞金の充実のため、スポンサーを募集しています。</p>
+                <p>ご支援いただいた企業・団体様のロゴを本サイトに掲載させていただきます。</p>
+                <div style="margin-top: 20px;">
+                    <a href="https://drive.google.com/file/d/1TjXRgEloQAcw4fOTdNkzdZeJCTP7NG_3/view" class="btn btn-secondary" target="_blank">
+                        <i class="fas fa-file-alt"></i> スポンサー募集のご案内
+                    </a>
+                    <a href="https://docs.google.com/forms/d/e/1FAIpQLSdzlgiq2qmHAbJuLuFg8WAUeBvJUDcnu9waQBaqAlihS8f6RQ/viewform" class="btn btn-primary" target="_blank">
+                        <i class="fas fa-edit"></i> スポンサー申し込みフォーム
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Citation -->
+        <div class="section">
+            <h2><i class="fas fa-quote-left"></i> 引用</h2>
+            <p>本データセットを研究で使用される場合の引用方法については、論文公開後にこちらに記載いたします。</p>
+        </div>
+
+        <!-- Quick Start -->
+        <div class="section">
+            <h2><i class="fas fa-rocket"></i> クイックスタート</h2>
+            <p>Google Colabで即座にベースラインを実行できます：</p>
+            <div style="text-align: center; margin: 30px 0;">
+                <a href="https://colab.research.google.com/github/lasa-or-jp/la-bench/blob/main/notebooks/baseline.ipynb" class="btn btn-primary" target="_blank">
+                    <i class="fab fa-google"></i> Google Colabで開く
+                </a>
+                <a href="https://github.com/lasa-or-jp/la-bench" class="btn btn-secondary" target="_blank">
+                    <i class="fab fa-github"></i> GitHubリポジトリ
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p><strong>主催</strong>: 一般社団法人 ラボラトリーオートメーション協会</p>
+        <p style="margin-top: 20px;">
+            <a href="https://github.com/lasa-or-jp/la-bench">GitHub</a> |
+            <a href="https://lasa.or.jp/">LASA</a> |
+            <a href="https://docs.google.com/forms/d/e/1FAIpQLSdoJSoDHxWxy7bF7I-rWvs5sTQxtdzGjmAskJm1OzGd-qzkPw/viewform">お問い合わせ</a>
+        </p>
+        <p style="margin-top: 20px; font-size: 0.9rem; opacity: 0.8;">
+            © 2025 Laboratory Automation Society of Japan. All rights reserved.
+        </p>
+    </footer>
+
+    <script>
+        function showPhase(phase) {
+            // Update tab active state
+            document.querySelectorAll('.phase-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Show/hide content
+            document.getElementById('development-phase').style.display = phase === 'development' ? 'block' : 'none';
+            document.getElementById('test-phase').style.display = phase === 'test' ? 'block' : 'none';
+        }
+    </script>
+    <script>
+    async function loadLeaderboard() {
+    const container = document.getElementById("leaderboard-container");
+
+    try {
+        const response = await fetch("https://la-bench-leaderboard.onrender.com/api/public/leaderboard", {
+        headers: { "Accept": "application/json" },
+        });
+
+        if (!response.ok) throw new Error("HTTP error " + response.status);
+
+        const data = await response.json();
+        const entries = data.entries || [];
+
+        if (!entries.length) {
+        container.innerHTML = "<p style='text-align:center; color:#666; padding:40px;'>スコアが登録されていません。</p>";
+        return;
+        }
+
+        const rows = entries.map(entry => `
+        <tr>
+            <td>${entry.rank}</td>
+            <td>${entry.username || "-"}</td>
+            <td>${entry.label || "-"}</td>
+            <td>${entry.score != null ? entry.score.toFixed(1) : "-"}</td>
+            <td>${entry.submission_time ? new Date(entry.submission_time).toLocaleString("ja-JP") : "-"}</td>
+        </tr>
+        `).join("");
+
+        container.innerHTML = `
+        <table class="leaderboard-table">
+            <thead>
+            <tr>
+                <th>順位</th>
+                <th>チーム</th>
+                <th>ラベル</th>
+                <th>スコア</th>
+                <th>提出時刻</th>
+            </tr>
+            </thead>
+            <tbody>
+            ${rows}
+            </tbody>
+        </table>
+        `;
+    } catch (err) {
+        console.error(err);
+        container.innerHTML = "<p style='text-align:center; color:red; padding:40px;'>リーダーボードの読み込みに失敗しました。</p>";
+    }
+    }
+
+    window.addEventListener("DOMContentLoaded", loadLeaderboard);
+    </script>
+
+</body>
+</html>
