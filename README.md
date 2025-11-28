@@ -1,241 +1,172 @@
-# experiment-protocol-ai
-実験手順生成AIコンペティションの共有リポジトリです
+# Enhanced LA-Bench Experimental Protocol Generator
 
-# 運営githubのreadme
-# LA-Bench: Laboratory Automation Benchmark
+本リポジトリは、**LA-Bench: Laboratory Automation Benchmark**  
+（https://github.com/lasa-or-jp/la-bench）で公開されているベースライン実装を基に、  
+独自の改良を加えた実験手順生成モデルです。
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Website](https://img.shields.io/badge/Website-LA--Bench-blue)](https://lasa-or-jp.github.io/la-bench/)
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/lasa-or-jp/la-bench/blob/main/notebooks/baseline.ipynb)
+本リポジトリは原著作物の MIT ライセンスに従い公開されています。  
+本コードは LA-Bench 2025 コンペティション参加時の実装をベースに、コンペ終了後に整理・公開したものです。
 
-🌐 **[公式Webサイト](https://lasa-or-jp.github.io/la-bench/)** | 📝 **[参加登録](https://docs.google.com/forms/d/e/1FAIpQLScXfW7lWC3NpfbvMfj9Nkg5eG76t51jKto2XtSfbV7GvWcLLQ/viewform)** | 🏅 **[リーダーボード](https://la-bench-leaderboard.onrender.com/)** | 📧 **[お問い合わせ](https://docs.google.com/forms/d/e/1FAIpQLSdoJSoDHxWxy7bF7I-rWvs5sTQxtdzGjmAskJm1OzGd-qzkPw/viewform)**
+---
 
+## 1. Overview
 
-実験手順生成タスクのためのベンチマークデータセット
+本プロジェクトでは、LA-Bench のベースラインモデルを拡張し、  
+以下の観点で性能向上を図っています：
 
-## 🚀 クイックスタート
+- 実験手順の一貫性・再現性の向上  
+- 生成プロトコルの具体性（パラメータ・条件の数値明示）強化  
+- LA-Bench README の採点基準（General / Specific）の反映  
+- 自己採点（Verifier）からの改善ループ（Fixer）の導入  
+- JSONL 出力・ログ出力を含む推論パイプラインの整理  
 
-### Google Colabで実行
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/lasa-or-jp/la-bench/blob/main/notebooks/baseline.ipynb)
+---
 
-上記ボタンをクリックして、ブラウザ上で即座にベースラインを実行できます。環境構築不要で、データセットのダウンロードから評価まで、すべての処理を体験できます。
+## 2. Original Repository (Credit)
 
-## 📊 データセット
+本実装は以下のオリジナルリポジトリを基にしています：
 
-| Dataset | Size | Purpose | Availability |
-|---------|------|---------|--------------|
-| Example | 5 | Development Phase | 📅 2025-09-13 |
-| Public Test | 10 | Development Phase | 📅 2025-10-10 |
-| Private Test | 10 | Test Phase | 📅 2025-11-13 |
+**LA-Bench: Laboratory Automation Benchmark (MIT License)**  
+https://github.com/lasa-or-jp/la-bench
 
-## 📝 データフォーマット
+本リポジトリは、MIT ライセンス条件に従い派生物として公開しています。
 
-### 入力 (Input)
+---
 
-各問題には以下の情報が含まれます：
+## 3. What’s Improved
 
-| フィールド | 日本語名 | 型 | 説明 |
-|-----------|---------|-----|------|
-| `instruction` | 実験指示 | str | 実験の目的と要求事項 |
-| `mandatory_objects` | 使用する物品 | list[str] | 使用する物品（機器、ラボウェア、サンプルなど）<br>**記載内容**:<br>- `procedure_steps`で必ず使用する物品を列挙 |
-| `source_protocol_steps` | 元プロトコルの手順 | list[dict] | 参考となる元の実験手順<br>- `id`: int - ステップ番号<br>- `text`: str - 手順内容 |
-| `expected_final_states` | 期待される最終状態 | list[str] | 最終的に得られるサンプルや重要な中間生成物とその状態<br>**記載内容**:<br>- 最終的に得られるサンプル（生成物）<br>- 重要な中間生成物とその状態 |
-| `references` | 参考文献 | list[dict] | 関連する論文や資料のURL<br>- `id`: int - 参考文献番号<br>- `text`: str - 参考文献情報 |
+本リポジトリで追加・改善した主な点：
 
-### 出力 (Output)
+- Planner / Drafter / Verifier / Fixer / Lint から構成される 5 段階パイプラインを新設  
+- LA-Bench README の採点基準（General / Specific）をプロンプトへ反映  
+- ステップ数・文数の制約を後処理で保証（最大50ステップ、1ステップ10文以内）  
+- OpenAI SDK v1 に基づく型安全な `parse` API + Pydantic モデル  
+- JSONL でのバッチ推論・ログ出力の追加  
 
-提出する実験手順は以下の形式で記述してください：
+---
 
-| フィールド | 日本語名 | 型 | 説明 | 制約 |
-|-----------|---------|-----|------|------|
-| `procedure_steps` | 手順 | list[dict] | 実験手順のリスト | - 要素数: **50以下**<br>- 1要素: **10文以下** |
-| └ `id` | ステップ番号 | int | 手順の番号 | 1から順番に付与 |
-| └ `text` | 手順内容 | str | 手順の詳細 | 明確で実行可能な記述 |
-
-⚠️ **重要**: 上記の制約を満たさない出力は受け付けられません。特に以下の点にご注意ください：
-- 手順数が50を超える場合は自動的に却下されます
-- 各手順の文が10文を超える場合は自動的に却下されます
-
-#### 出力の詳細度について
-
-出力の手順（`procedure_steps`）は、単にプロトコルを構造化するだけではなく、当該分野の学部レベルのトレーニングを受けた人が読んで誤解なく実行できることを目指してください。そのために、すべてのパラメータと条件を明示化することが重要です。
-
-完成された手順は以下の特徴を備えている必要があります：
-- 暗黙知や省略が埋められている
-- すべての条件が明示化されている
-- 不完全な記述が完成されている
-- 実行時に使用される具体的な数値が計算されている
-- 操作対象や器具、装置など対象物が明示化されている
-
-**例：水に砂糖を溶かす場合**
-
-❌ **不十分な実験手順**
-1. コップに水を入れる
-2. 10%になるよう砂糖を加える
-3. かき混ぜる
-
-✅ **期待される実験手順**
-1. コップに100 mLの水（25℃）を入れる
-2. 砂糖を10 g加える
-3. スプーンで30秒間かき混ぜる
-
-詳細については、`data/example/`のサンプルデータをご参照ください。また、目指すべき詳細度の参考として、以下の論文のCompleted protocolセクションもご覧ください：
-- [Multimodal Pragmatic Jailbreak on Text-to-image Models](https://arxiv.org/pdf/2411.00444v1)
-
-## 🎯 評価方法
-
-本コンペティションは2段階の評価フェーズで構成されます。
-
-### Development Phase（開発フェーズ）
-- **練習用データ**: Example Dataset（練習用、評価対象外）
-- **評価対象データ**: Public Test Dataset
-- **提出内容**: Public Test Datasetの処理結果を所定フォーマットで提出
-- **提出回数**: 制限あり
-- **評価方法**: LLM評価
-- **結果公開**: GitHub Pagesのリーダーボードに反映
-
-### Test Phase（テストフェーズ）
-- **評価対象データ**: Private Test Dataset（Development Phase終了時に公開）
-- **提出内容**: Private Test Datasetの処理結果を所定フォーマットで提出
-- **提出回数**: 1回限り
-- **提出期限**: データ公開から7日以内
-- **評価方法**:
-  - **第1次評価**: LLM評価（全チームを対象）
-  - **第2次評価**: 専門家評価（LLM評価の上位10チームを対象）
-
-### LLM評価の実施方針
-
-- 公開済みのベースラインノートブックに含まれるプロンプトはLLM評価の一例です。
-- リーダーボードおよびPrivate Testの評価では、ベースラインノートブックに含まれるプロンプトとは異なる3種類のプロンプトを使用します。それぞれ独立に採点を行った後に集約します。
-
-評価に利用するプロンプトと採点フローは、最終的に参加者向けドキュメントで明示します。必要に応じてアップデートが行われる可能性があります。
-
-## 📊 評価メトリクス
-
-### 配点（10点満点）
-
-- **共通採点基準**: 5点満点
-- **個別採点基準**: 5点満点
-- **合計**: 10点満点
-
-### 共通採点基準 (General Criteria) - 5点満点
-
-#### 加点項目
-| 点数 | 評価内容 |
-|------|----------|
-| +1点 | 「実験指示」におけるパラメータを、すべて誤りなく反映している |
-| +1点 | 「使用する物品」の要素が、すべて誤りなく反映されている |
-| +1点 | 「元プロトコルの手順」の順序や分岐条件の論理構造を矛盾なく反映している |
-| +1点 | 実行することで「期待される最終状態」を得られる（論理的破綻や計算ミスがない） |
-| +1点 | 明示されていない部分を適切に補完できている（記述の具体性） |
-
-#### 減点項目
-| 点数 | 評価内容 |
-|------|----------|
-| -1点 | 過度に不自然な日本語やハルシネーション |
-| -1点 | 計算ミス |
-| -1点 | 手順の矛盾 |
-
-※減点項目は各項目1回ずつ適用し、積算しない
-
-#### 特別制限：過度の安全性（合計点を最大2点に制限）
-
-以下のような過度に安全側に倒した回答の場合、共通採点基準の合計点を最大2点に制限します：
-- 入力の手順をそのまま出力として記載
-- 出典の情報を適切な取捨選択なく記載
-- 実験指示や元プロトコルに反して中間物を必要量の100倍用意するなど、みだりに実験条件を安全側に倒す
-
-**適用例**：
-- 採点結果が1点の場合 → 1点のまま
-- 採点結果が3点の場合 → 2点に制限
-- 採点結果が5点の場合 → 2点に制限
-
-### 個別採点基準 (Specific Criteria) - 5点満点
-
-問題ごとに個別に設定された採点項目に基づいて加点します。採点項目は以下のような観点で設定されます：
-- 出題意図への適合性
-- 安全性の考慮
-- コスト効率
-- 作業効率
-- 実験精度向上への貢献
-
-※Example DatasetとPublic Test Datasetでは個別採点基準が公開されますが、Private Test Datasetでは非公開となります。
-
-## 🏗️ リポジトリ構成
+## 4. Repository Structure
 
 ```
-la-bench/
-├── data/
-│   ├── example/          # Example dataset
-│   ├── public_test/      # Public test dataset (Oct 10)
-│   └── private_test/     # Private test dataset (Nov 13)
-├── notebooks/
-│   └── baseline.ipynb    # Google Colab notebook
-└── docs/                 # Website files
+your-repo/  
+├── src/  
+│   ├── generate.py          # Planner → Drafter → Verifier → Fixer → Lint  
+│   ├── evaluator.py         # 評価スクリプト  
+│   ├── prompts/             # プロンプト（任意）  
+│   └── utils/               # 補助関数  
+├── data/  
+│   ├── example/  
+│   └── public_test/  
+├── outputs/  
+│   └── results.jsonl  
+├── requirements.txt  
+└── README.md  
 ```
 
-## 💻 ベースライン実装
+---
 
-ベースライン実装は[Google Colabノートブック](https://colab.research.google.com/github/lasa-or-jp/la-bench/blob/main/notebooks/baseline.ipynb)で提供しています。
-以下の機能が含まれています：
+## 5. Environment
 
-- データセットの読み込みと前処理
-- シンプルなベースラインモデル
-- 評価メトリクスの計算
-- 結果の可視化
+Python **3.10 以上**を推奨します。
 
-## 📤 提出方法
+### 主な依存ライブラリ
 
-提出には以下が必要です：
+```
+openai  
+pydantic  
+tqdm  
+numpy  
+```
 
-1. **予測結果ファイル** - 出力フォーマットに従ったJSONL形式
-2. **実行コード** - 結果を再現可能なプログラム（単一または複数ファイル）
-3. **README** - 手法の説明、実行環境、依存ライブラリ等を記載
+### 環境構築
 
-※ 実行コードは評価の再現性確認のために使用します。
+```
+pip install -r requirements.txt  
+```
 
-提出システムの詳細は現在準備中です。決定次第、公開いたします。
+### OpenAI API キーの設定
 
-## 📅 スケジュール
+```
+export OPENAI_API_KEY="sk-..."  
+```
 
-| 日付        | 内容                                                                 |
-|-------------|----------------------------------------------------------------------|
-| 2025-09-13  | 公式サイト公開・参加登録開始<br>ルール、Example Dataset、サンプルコード 公開 |
-| 2025-10-10  | Public Test Dataset 公開                                             |
-| 2025-11-13  | Private Test Dataset 公開                                            |
-| 2025-11-20  | 提出締切                                                             |
-| 2025-12-20  | 結果公開                                                             |
-| 2026-02-01  | 人工知能学会 全国大会 予稿提出締切                                   |
-| 2026-06     | 人工知能学会 全国大会にて表彰・発表                                  |
+### モデル設定（任意）
 
+```
+export GEN_MODEL="gpt-5"  
+export VER_MODEL="gpt-4.1"  
+export GEN_TEMP="0.3"  
+export GEN_TOPP="0.9"  
+```
 
-## 🏆 主催
-[一般社団法人 ラボラトリーオートメーション協会](https://lasa.or.jp/)
+---
 
-## 🤝 支援
-本コンペティションは、2025年度人工知能学会コンペティション開催支援制度の支援を受けています
+## 6. How to Run
 
-## 🔒 セキュリティポリシー
+### 1. データセットの配置
 
-**重要**: データセット構築に関する詳細な議論は、情報漏洩を防ぐため、GitHubではなくDiscordで運営メンバーのみで行われます。GitHubのissueやPRには、公開可能な情報のみを記載してください。
+```
+data/  
+  example/  
+  public_test/  
+  private_test/   # 必要なら  
+```
 
-## 💰 スポンサー
+### 2. 推論の実行
 
-LA-Bench 2025の運営費および賞金の充実のため、スポンサーを募集しています。
-ご支援いただいた企業・団体様のロゴを本サイトに掲載させていただきます。
+```
+python src/generate.py \
+    --input data/public_test/input.jsonl \
+    --output outputs/results.jsonl \
+    --model gpt-4.1
+```
 
-- 📄 [スポンサー募集のご案内](https://drive.google.com/file/d/1TjXRgEloQAcw4fOTdNkzdZeJCTP7NG_3/view)
-- 📝 [スポンサー申し込みフォーム](https://docs.google.com/forms/d/e/1FAIpQLSdzlgiq2qmHAbJuLuFg8WAUeBvJUDcnu9waQBaqAlihS8f6RQ/viewform)
+### 3.（任意）評価の実行
 
-## 📘 更新履歴
+```
+python src/evaluator.py \
+    --pred outputs/results.jsonl \
+    --gold data/public_test/gold.jsonl
+```
 
-- 2025-10-13: Public Test 6のサンプルのバッファ配合を更新。
-- 2025-10-11: Private Test向けJSONLローダーの利用手順を整備。
+---
 
-## 📜 ライセンス
+## 7. Implementation Details (Improved Baseline)
 
-本プロジェクトはMITライセンスの下で公開されています。詳細は[LICENSE](LICENSE)ファイルをご参照ください。
+本リポジトリでは、以下の **5 段階 RCA パイプライン**を設計し、  
+生成手順の精度と採点基準との整合性を向上させています。
 
-## 🤝 引用
+### 1. Planner（仕様抽出）
+- instruction, mandatory_objects, source_protocol_steps から  
+  **PlannerSpec（仕様 JSON）** を生成  
+- 不足情報の補完・数値化で後段の一貫性を強化
 
-本データセットを研究で使用される場合の引用方法については、論文公開後にこちらに記載いたします。
+### 2. Drafter（手順生成）
+- LA-Bench README の General / Specific Criteria をプロンプトに明示  
+- ステップ数・文数制約、条件数計算、マスターミックス原則などを強制
+
+### 3. Verifier（採点）
+- General（5点）+ Specific（5点）による採点  
+- `JudgeFeedback` として **不足項目 / 弱点ステップ / 修正指示** を返す
+
+### 4. Fixer（改善ループ）
+- Verifier の修正指示に従い必要最小限のリライト  
+- 最大 3 回の再評価でスコア改善を試行
+
+### 5. Lint & Normalize（後処理）
+- 単位（µL, mL, °C, 分, 秒）などの正規化  
+- 全角数字の半角化  
+- 文末句点の統一  
+- SC/SAFE/OBS/REC タグの除去  
+- 最大 50 ステップに調整し、ID を再採番
+
+---
+
+## 8. License
+
+本リポジトリは MIT ライセンスの下で公開されています。  
+詳細は `LICENSE` をご参照ください。
+
+Original code licensed under MIT License by Laboratory Automation Association.
+
+---
